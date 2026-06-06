@@ -1,0 +1,255 @@
+:root{
+  --green:#6A8040;          /* primary retro green */
+  --green-lt:#8aa35a;
+  --green-br:#c8e088;
+  --green-dk:#4a5a2c;
+  --green-dkr:#3a4a22;
+  --ink:#1a2410;
+  --ink-dk:#0f1508;
+  --paper:#b8d068;
+  --danger:#d0533a;
+  --amber:#e0b552;
+  --font: "Courier New", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:#000;
+  color:var(--paper);
+  font-family:var(--font);
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  user-select:none; -webkit-user-select:none;
+  touch-action:none;
+}
+
+/* 2:3 portrait play area — exact pixel size is set by JS to fit the viewport */
+#frame{
+  position:relative;
+  width:400px; height:600px;          /* placeholder; overridden by JS */
+  background:
+    radial-gradient(120% 120% at 50% 40%, #243012 0%, var(--ink) 55%, var(--ink-dk) 100%);
+  overflow:hidden;
+  border:2px solid var(--green-dk);
+  border-radius:10px;
+  box-shadow:
+    0 0 0 2px #000,
+    0 0 0 6px #11180a,
+    0 0 0 7px var(--green-dkr),
+    0 22px 60px rgba(0,0,0,.7),
+    inset 0 0 60px rgba(0,0,0,.45);
+}
+/* On a phone-ish portrait viewport, let the board go edge to edge */
+@media (max-aspect-ratio: 2/3){
+  #frame{ border-radius:0; border-width:0;
+    box-shadow:0 22px 60px rgba(0,0,0,.7), inset 0 0 60px rgba(0,0,0,.45); }
+}
+
+#game{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+
+/* ---------- HUD ---------- */
+#hud{
+  position:absolute; top:0; left:0; right:0;
+  display:flex; align-items:flex-start; justify-content:space-between;
+  padding:max(10px, env(safe-area-inset-top)) 14px 10px 14px;
+  pointer-events:none;
+  z-index:6;
+  font-size:20px; letter-spacing:1px;
+  text-shadow:0 1px 0 #000, 0 0 8px rgba(106,128,64,.4);
+}
+.hud-left{ display:flex; flex-direction:column; gap:5px; align-items:flex-start; }
+.stage-chip{
+  font-size:20px; letter-spacing:2px; color:var(--ink);
+  background:var(--green-lt); border-radius:4px; padding:4px 12px; font-weight:bold;
+}
+.hud-right{ display:flex; align-items:center; gap:14px; }
+
+#livestars{ display:flex; gap:5px; line-height:1; }
+#livestars .star{
+  color:var(--amber);
+  transition:transform .2s, opacity .25s, color .25s;
+}
+#livestars .star svg{ display:block; width:30px; height:30px; }
+#livestars .star.dim{ color:#2a3318; opacity:.5; transform:scale(.82); }
+
+#hearts{ display:flex; gap:5px; font-size:38px; line-height:1; }
+#hearts .heart{
+  color:var(--danger);
+  text-shadow:0 1px 0 #000;
+  transition:transform .15s, opacity .2s, color .2s;
+}
+#hearts .heart.lost{
+  color:#2a3318; text-shadow:none; opacity:.5; transform:scale(.8);
+}
+#hearts.shake{ animation:heartShake .35s ease; }
+@keyframes heartShake{
+  0%,100%{ transform:translateX(0); }
+  20%{ transform:translateX(-4px); } 40%{ transform:translateX(4px); }
+  60%{ transform:translateX(-3px); } 80%{ transform:translateX(3px); }
+}
+
+/* ---------- Screens (home / select / result) ---------- */
+.screen{
+  position:absolute; inset:0; z-index:10;
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  padding:18px;
+}
+.screen.show{ display:flex; }
+
+/* ---------- HOME (art lives in home.png; only the START button overlays) ---------- */
+#homeScreen{
+  background:
+    url('home.png') center/cover no-repeat,
+    radial-gradient(120% 120% at 50% 35%, #2c3a16 0%, var(--ink) 55%, var(--ink-dk) 100%);
+}
+/* particle layer over the art, under the button */
+#homeFx{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+/* transparent, arrow-shaped hotspot — left/top/size/rotation set by JS to
+   exactly overlay the glowing tail-arrow in home.png */
+.home-start{
+  position:absolute; z-index:2; padding:0; border:none; background:transparent;
+  cursor:pointer; -webkit-tap-highlight-color:transparent; border-radius:14px;
+}
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* ---------- buttons ---------- */
+.big-btn{
+  font-family:var(--font); font-weight:bold; letter-spacing:4px;
+  font-size:27px; color:var(--ink);
+  background:linear-gradient(180deg, var(--green-br), var(--green));
+  border:none; border-radius:6px; padding:15px 44px; cursor:pointer;
+  box-shadow:0 4px 0 var(--green-dkr), 0 6px 14px rgba(0,0,0,.4);
+  transition:transform .06s, box-shadow .06s;
+}
+.big-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--green-dkr); }
+.big-btn.alt{ background:linear-gradient(180deg, #4a5a2c, #2c3717); color:var(--green-br); }
+.mini-btn{
+  font-family:var(--font); font-weight:bold; letter-spacing:2px; font-size:18px;
+  color:var(--green-br); background:#0d1207; border:2px solid var(--green-dk);
+  border-radius:9px; padding:10px 16px; cursor:pointer; line-height:1;
+}
+.mini-btn:active{ transform:translateY(2px); }
+.mini-btn.icon-btn{
+  width:54px; height:54px; padding:0;
+  display:flex; align-items:center; justify-content:center;
+}
+.mini-btn svg{ width:30px; height:30px; display:block; }
+.mini-btn.off{ color:var(--green-dk); border-color:var(--green-dkr); }
+
+/* ---------- STAGE SELECT ---------- */
+#selectScreen{
+  background:radial-gradient(120% 120% at 50% 30%, #243012 0%, var(--ink) 60%, var(--ink-dk) 100%);
+  justify-content:flex-start; padding:14px 14px 16px;
+}
+.select-head{
+  width:100%; max-width:560px; flex:0 0 auto;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin:max(6px, env(safe-area-inset-top)) auto 16px;
+}
+.select-right{ display:flex; align-items:center; gap:12px; }
+.total-stars{ display:inline-flex; align-items:center; gap:7px; font-size:24px; font-weight:bold; letter-spacing:1px; color:var(--amber); white-space:nowrap; }
+.total-stars svg{ width:28px; height:28px; display:block; }
+
+/* 4 columns × 5 rows that fill the available area — never scrolls */
+.stage-grid{
+  width:100%; max-width:560px; margin:0 auto; flex:1 1 auto; min-height:0;
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  grid-template-rows:repeat(5, 1fr);
+  gap:clamp(6px, 1.8vmin, 12px);
+  overflow:hidden;
+}
+.tile{
+  position:relative; min-width:0; min-height:0; cursor:pointer;
+  background:linear-gradient(180deg, #2a3717, #18210d);
+  border:2px solid var(--green-dk); border-radius:10px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5%;
+  color:var(--green-br); transition:transform .08s, box-shadow .15s, border-color .15s;
+}
+.tile:active{ transform:scale(.94); }
+.tile .tnum{ font-size:clamp(18px, 4.4vmin, 28px); font-weight:bold; letter-spacing:1px; }
+.tile .tstars{ display:flex; gap:3px; align-items:center; color:#2a3318; }
+.tile .tstars span{ display:inline-flex; }
+.tile .tstars svg{ width:clamp(16px, 4vmin, 24px); height:auto; display:block; }
+.tile .tstars .on{ color:var(--amber); }
+/* flawless clear: a single silver star on the tile */
+.tile .tstars.silver{ color:#e3eaf4; }
+.tile .tstars.silver svg{ width:clamp(24px, 6vmin, 36px); }
+.tile.perfect{ border-color:#aeb8c6; box-shadow:0 0 0 1px #000, inset 0 0 16px rgba(190,205,225,.14); }
+.tile.locked{ cursor:not-allowed; color:var(--green-dk); border-color:var(--green-dkr);
+  background:linear-gradient(180deg, #161d0c, #10160a); }
+.tile.locked .tnum{ opacity:.28; }
+.tile .tlock{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+.tile .tlock svg{ width:34%; height:34%; opacity:.75; color:var(--green-dk); }
+.tile.unlocked{ box-shadow:0 0 0 1px #000, inset 0 0 16px rgba(106,128,64,.12); }
+.tile.cleared{ border-color:var(--green-lt); }
+.tile.fx-unlock{ animation:tileUnlock 1s ease; border-color:var(--green-br); }
+@keyframes tileUnlock{
+  0%{ transform:scale(.6); box-shadow:0 0 0 0 rgba(200,224,136,.9); }
+  40%{ transform:scale(1.12); }
+  100%{ transform:scale(1); box-shadow:0 0 26px rgba(200,224,136,0); }
+}
+/* kept inside the tile — the .stage-grid clips overflow, so a negative
+   offset crops the tag on edge tiles (top row / right column) on mobile */
+.tile .newtag{
+  position:absolute; top:4px; right:4px; font-size:9px; font-weight:bold; letter-spacing:1px;
+  background:var(--amber); color:var(--ink); border-radius:4px; padding:2px 5px;
+  box-shadow:0 1px 4px rgba(0,0,0,.5);
+}
+.tile.fx-star .tstars .on,
+.tile.fx-star .tstars.silver svg{ animation:starPop .5s ease; }
+@keyframes starPop{ 0%{ transform:scale(0); } 60%{ transform:scale(1.5); } 100%{ transform:scale(1); } }
+
+/* ---------- RESULT ---------- */
+#resultScreen{ background:rgba(8,12,5,.86); backdrop-filter:blur(2px); }
+.panel{
+  width:min(440px, 92vw);
+  background:linear-gradient(180deg, #1c2611, #11180a);
+  border:2px solid var(--green-dk); border-radius:8px;
+  box-shadow:0 0 0 1px #000, 0 18px 50px rgba(0,0,0,.6), inset 0 0 40px rgba(106,128,64,.08);
+  padding:26px 22px 28px; text-align:center;
+}
+.panel h1{
+  margin:0 0 6px; font-size:38px; letter-spacing:6px; color:var(--green-br);
+  text-shadow:0 2px 0 #000, 0 0 20px rgba(200,224,136,.4);
+}
+.panel h1 span{ color:var(--green); }
+.panel .sub{ margin:8px 0 16px; font-size:15px; letter-spacing:2px; color:var(--green-lt); }
+.result-stars{ display:flex; justify-content:center; gap:14px; margin:8px 0 6px; line-height:1; }
+.result-stars .rstar{ color:#2a3318; transition:transform .2s, color .2s; }
+.result-stars .rstar svg{ display:block; width:62px; height:62px; }
+.result-stars .rstar.on{ color:var(--amber); }
+.result-stars .rstar.pop{ animation:starPop .45s ease; }
+/* flawless run: one big silver star instead of three */
+.result-stars .rstar-silver{ display:none; color:#e3eaf4; }
+.result-stars .rstar-silver svg{ display:block; width:104px; height:104px; }
+.result-stars .rstar-silver.pop{ animation:starPop .55s ease; }
+.result-stars.silver .rstar{ display:none; }
+.result-stars.silver .rstar-silver{ display:block; }
+.end-stats{ display:flex; justify-content:center; gap:26px; margin:10px 0 22px; }
+.end-stats > div{ display:flex; flex-direction:column; gap:2px; }
+.end-stats span{ font-size:30px; font-weight:bold; color:var(--green-br); }
+.end-stats small{ font-size:11px; letter-spacing:2px; color:var(--green-lt); }
+.result-btns{ display:flex; gap:12px; justify-content:center; }
+.result-btns .big-btn{ font-size:20px; padding:13px 26px; }
+#endTitle.win{ color:var(--green-br); }
+#endTitle.lose{ color:var(--danger); text-shadow:0 2px 0 #000, 0 0 20px rgba(208,83,58,.4); }
+
+/* ---------- CRT overlays ---------- */
+.scanlines{
+  position:absolute; inset:0; z-index:9; pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+  mix-blend-mode:multiply; opacity:.5;
+}
+.vignette{
+  position:absolute; inset:0; z-index:9; pointer-events:none;
+  background:radial-gradient(120% 120% at 50% 50%, transparent 58%, rgba(0,0,0,.55) 100%);
+}
+
+/* keep 4×5 always; just trim chrome on tiny screens */
+@media (max-width:380px){
+  .total-stars{ font-size:19px; }
+  .panel h1{ font-size:30px; }
+}

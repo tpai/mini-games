@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#6A8040" />
+  <title>GYAKU-HEBI · Buzz-Wire Snake</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="frame">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <header id="hud">
+      <div class="hud-left">
+        <span class="stage-chip" id="stageChip">STAGE 1/20</span>
+      </div>
+      <div class="hud-right">
+        <div id="hearts" title="Lives">
+          <span class="heart">&#9829;</span>
+          <span class="heart">&#9829;</span>
+          <span class="heart">&#9829;</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ HOME (background art = home.png) ============ -->
+    <div id="homeScreen" class="screen show">
+      <canvas id="homeFx"></canvas>
+      <button id="startBtn" class="home-start" aria-label="Start game">
+        <span class="sr-only">START</span>
+      </button>
+    </div>
+
+    <!-- ============ STAGE SELECT ============ -->
+    <div id="selectScreen" class="screen">
+      <div class="select-head">
+        <button id="homeBtn" class="mini-btn icon-btn" aria-label="Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg>
+        </button>
+        <div class="select-right">
+          <span id="totalStars" class="total-stars"></span>
+          <button id="muteBtn" class="mini-btn icon-btn" aria-label="Toggle sound"></button>
+        </div>
+      </div>
+      <div id="stageGrid" class="stage-grid"><!-- tiles injected by JS --></div>
+    </div>
+
+    <!-- ============ RESULT ============ -->
+    <div id="resultScreen" class="screen">
+      <div class="panel">
+        <h1 id="endTitle">&mdash;</h1>
+        <div id="resultStars" class="result-stars">
+          <span class="rstar"></span><span class="rstar"></span><span class="rstar"></span>
+          <span id="silverStar" class="rstar-silver"></span>
+        </div>
+        <p id="endMsg" class="sub"></p>
+        <div class="end-stats">
+          <div><span id="endStage">1/20</span><small>STAGE</small></div>
+          <div><span id="endTime">0.0</span><small>SECONDS</small></div>
+        </div>
+        <div class="result-btns">
+          <button id="retryBtn" class="big-btn alt">RETRY</button>
+          <button id="stagesBtn" class="big-btn">STAGES</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scanlines"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
