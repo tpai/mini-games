@@ -13,8 +13,12 @@ The goal board is shown on the right. Place the incoming pieces to match it. Com
 | Key | Action |
 |-----|--------|
 | `←` `→` | Move |
-| `↑` or `X` | Rotate |
+| `↑` or `X` | Rotate CW |
+| `Z` | Rotate CCW |
 | `↓` | Soft drop |
 | `Space` | Hard drop |
+| `C` or `Shift` | Hold |
+| `P` | Pause |
+| `R` | Restart |
 
 Touch controls are shown automatically on mobile.
